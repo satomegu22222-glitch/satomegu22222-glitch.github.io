@@ -147,7 +147,7 @@ function openForm(id){
  h+='<div style="margin-top:18px;display:flex;gap:10px"><button type="submit" class="addbtn" style="margin:0">保存する</button><button type="button" class="btns" onclick="document.getElementById(\'dlg\').close()" style="flex:1;font-size:16px;border-radius:10px;border:2px solid #f2b8c6;background:#fff">やめる</button></div>';
  $('form').innerHTML=h;
  $('photoInput').onchange=e=>{pendingPhotos=[...e.target.files];$('photoList').textContent=pendingPhotos.length?pendingPhotos.length+'枚選んでいます':''};
- $('form').onsubmit=async e=>{e.preventDefault();await save(new FormData(e.target),r)};
+ $('form').onsubmit=async e=>{e.preventDefault();try{await save(new FormData(e.target),r)}catch(err){alert('保存に失敗しました。通信を確認してもう一度試してください。写真が大きい場合は枚数を減らしてください。')}};
  $('dlg').showModal();
 }
 async function compress(file){
