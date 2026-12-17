@@ -13,30 +13,32 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic
 h1{font-size:26px;margin:4px 2px 12px;font-weight:900}
 .card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin:14px 0;box-shadow:0 3px 12px rgba(120,85,50,.08)}
 /* profile */
-.profile{display:flex;gap:16px;position:relative}
-.pphoto{width:128px;height:176px;flex:none;border-radius:18px;object-fit:cover;background:var(--line)}
+.profile{position:relative}
+.profiletop{display:flex;gap:14px}
+.pphoto{width:118px;height:164px;flex:none;border-radius:18px;object-fit:cover;background:var(--line)}
 .pphoto.ph{display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:900;color:var(--brown)}
 .pinfo{flex:1;min-width:0}
 .pname{font-size:34px;font-weight:900;line-height:1.2}
-.psub{color:var(--sub);margin:2px 0 10px}
-.pweight{font-size:30px;font-weight:900}
+.psub{color:var(--sub);margin:2px 0 10px;font-size:15px;line-height:1.55;word-break:keep-all}
+.pweight{font-size:36px;font-weight:900;line-height:1.25;white-space:nowrap}
 .pweight small{font-size:16px;font-weight:700}
 .diff-up{color:var(--terra);font-weight:700}.diff-down{color:var(--sage);font-weight:700}
+.pdiff{font-size:15px;font-weight:700;margin-top:2px;white-space:nowrap}
 .pdate{color:var(--sub);font-size:14px}
-.pmeta{margin-top:10px;line-height:1.75;font-size:15.5px}
+.pmeta{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);line-height:1.8;font-size:15.5px;word-break:keep-all;overflow-wrap:anywhere}
 .pmeta b{color:var(--brown)}
-.editlink{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--brown);font:inherit;font-weight:700;cursor:pointer;padding:6px}
+.editlink{position:absolute;top:14px;right:14px;background:var(--card);border:1.5px solid var(--brown);border-radius:999px;color:var(--brown);font:inherit;font-size:15px;font-weight:700;cursor:pointer;padding:5px 16px}
 /* banners */
 .banner{border-radius:24px;padding:18px;margin:14px 0;border:1px solid var(--line)}
 .banner.over{background:var(--redbg);color:var(--red)}
 .banner.soon{background:var(--yelbg);color:var(--yel)}
 .banner.ok{background:var(--grnbg);color:var(--grn)}
 .banner h2{margin:0 0 6px;font-size:18px}
-.banner .big{font-size:30px;font-weight:900;line-height:1.35}
+.banner .big{font-size:27px;font-weight:900;line-height:1.4;word-break:keep-all}
 .badge{display:inline-block;border-radius:999px;padding:3px 14px;font-weight:900;background:rgba(255,255,255,.55);margin-left:8px;font-size:16px;vertical-align:middle}
-.banner .kind{font-weight:700;margin-top:4px}
+.banner .kind{font-weight:700;margin-top:6px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere}
 .banner .note{margin-top:8px;line-height:1.6}
-.banner .others{margin-top:10px;line-height:1.8;font-size:15.5px}
+.banner .others{margin-top:10px;line-height:1.8;font-size:15.5px;word-break:keep-all;overflow-wrap:anywhere}
 .banner button{margin-top:12px;background:var(--brown);color:#fff;border:none;border-radius:999px;padding:11px 22px;font:inherit;font-weight:700;cursor:pointer}
 /* tabs */
 .tabs{display:flex;gap:6px;margin:18px 0 4px}
@@ -45,8 +47,7 @@ h1{font-size:26px;margin:4px 2px 12px;font-weight:900}
 .tabhead{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 0}
 .tabhead h2{margin:0;font-size:21px}
 .addbtn{background:var(--terra);color:#fff;border:none;border-radius:999px;padding:10px 18px;font:inherit;font-weight:700;cursor:pointer}
-.rec{padding:16px 2px;border-bottom:1px solid var(--line)}
-.rec:last-child{border-bottom:none}
+.rec{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin:12px 0;box-shadow:0 3px 12px rgba(120,85,50,.08)}
 .rdate{color:var(--brown);font-weight:900}
 .rtitle{font-size:20px;font-weight:900;margin:2px 0}
 .rsub{color:var(--sub);line-height:1.7;white-space:pre-wrap}
@@ -62,7 +63,8 @@ h1{font-size:26px;margin:4px 2px 12px;font-weight:900}
 .photos.one{grid-template-columns:1fr}.photos.multi{grid-template-columns:1fr 1fr}
 .photos figure{margin:0}
 .photos img{width:100%;border-radius:16px;display:block;cursor:pointer;object-fit:cover}
-.photos.one img{max-height:420px}.photos.multi img{aspect-ratio:1}
+.photos.one img{height:160px}.photos.multi img{height:160px}
+@media(min-width:640px){.photos.one img,.photos.multi img{height:192px}}
 .photos figcaption{color:var(--sub);font-size:14px;margin-top:5px;line-height:1.5}
 /* graph */
 .graph{width:100%;height:auto;display:block}
@@ -98,14 +100,17 @@ h1{font-size:26px;margin:4px 2px 12px;font-weight:900}
 #vbar{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:14px}
 #vcap{margin-bottom:10px;line-height:1.6}
 #vhint{font-size:13.5px;opacity:.85;margin-top:10px}
+.loading{color:var(--sub);text-align:center;padding:34px 10px;font-weight:700}
+.skel{min-height:196px}
+.skelb{min-height:150px}
 #lock{text-align:center;padding:70px 24px;font-size:19px;line-height:1.9}
 </style></head><body>
 <div class="wrap" id="app" style="display:none">
 <h1>ラテの健康記録帳</h1>
-<div id="profile"></div>
-<div id="banners"></div>
+<div id="profile"><div class="card skel"><div class="loading">読み込み中です…</div></div></div>
+<div id="banners"><div class="card skelb"></div></div>
 <div class="tabs" id="tabs"></div>
-<div id="main"></div>
+<div id="main"><div class="card"><div class="loading">読み込み中です…</div></div></div>
 <p class="foot">家族で共有する記録です。追加・編集すると、みんなの画面にも反映されます。</p>
 </div>
 <div id="lock">このページは家族専用です。<br>家族から受け取ったリンク（部屋コード付き）で開いてください。</div>
@@ -136,13 +141,14 @@ const parseD=d=>{const[a,b,c]=String(d).split('-').map(Number);return new Date(D
 const fmtD=d=>{if(!d)return'';const[a,b,c]=String(d).split('-').map(Number);return `${a}年${b}月${c}日（${WD[parseD(d).getUTCDay()]}）`};
 const todayJST=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tokyo'}).format(new Date());
 const diffDays=d=>Math.round((parseD(d)-parseD(todayJST()))/86400000);
+const wbr=s=>esc(s).replace(/・/g,'・<wbr>');
 const yen=n=>Number(n).toLocaleString('ja-JP')+'円';
 const TABS=[['weights','体重','＋ 体重を記録'],['visits','通院','＋ 通院を記録'],['vaccines','ワクチン','＋ ワクチンを記録'],['memos','メモ','＋ メモを追加']];
 const EMPTY={weights:'まだ体重の記録がありません。測ったら「＋ 体重を記録」から入れてください。',
 visits:'まだ通院の記録がありません。病院に行ったら「＋ 通院を記録」から入れてください。',
 vaccines:'まだワクチンの記録がありません。接種したら「＋ ワクチンを記録」から入れてください。',
 memos:'まだメモがありません。気づいたことがあったら「＋ メモを追加」から入れてください。'};
-let db,ref,data={},tab='weights',editId=null,confirmDel=null;
+let db,ref,data={},tab='weights',editId=null,confirmDel=null,loaded=false,retryN=0;
 let formPhotos=[]; // {pid?,data,caption,removed}
 const DEFAULT_PROFILE={name:'ラテ',breed:'ペキニーズ',sex:'メス',birth:'2025-05-19',color:'',hospital:'ペットプラス動物病院福岡',note:'',photo:null};
 const profile=()=>({...DEFAULT_PROFILE,...(data.profile||{})});
@@ -153,34 +159,43 @@ function init(){
  if(!room)return;
  $('lock').style.display='none';$('app').style.display='block';
  firebase.initializeApp(firebaseConfig);db=firebase.database();
- firebase.auth().signInAnonymously().then(()=>{
-  ref=db.ref('rooms/'+room);
-  ref.on('value',s=>{data=s.val()||{};render()},()=>{$('main').innerHTML='<div class="card">読み込みに失敗しました。通信を確認して開き直してください。</div>'});
- }).catch(()=>{$('main').innerHTML='<div class="card">読み込みに失敗しました。通信を確認して開き直してください。</div>'});
+ ref=db.ref('rooms/'+room);
+ attach();
  const t=$('tabs');
  TABS.forEach(([k,label])=>{const b=document.createElement('button');b.textContent=label;b.dataset.k=k;b.onclick=()=>{tab=k;confirmDel=null;render()};t.appendChild(b)});
+}
+function attach(){
+ firebase.auth().signInAnonymously().then(()=>{
+  ref.on('value',s=>{data=s.val()||{};loaded=true;retryN=0;render()},err=>{scheduleRetry()});
+ }).catch(()=>scheduleRetry());
+}
+function scheduleRetry(){
+ if(ref)ref.off();
+ if(!loaded&&retryN>=6){$('main').innerHTML='<div class="card">読み込みに失敗しました。通信を確認して開き直してください。</div>';return}
+ retryN++;
+ setTimeout(attach,Math.min(15000,1500*retryN));
 }
 function render(){renderProfile();renderBanners();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===tab));renderMain()}
 function renderProfile(){
  const p=profile(),ws=records('weights'),latest=ws[0],prev=ws[1];
  let diff='';
  if(latest&&prev){const d=Math.round((latest.weightKg-prev.weightKg)*100)/100;
-  if(d>0)diff=` <span class="diff-up">前回より +${d}kg</span>`;
-  else if(d<0)diff=` <span class="diff-down">前回より ${d}kg</span>`;
-  else diff=' <span class="pdate">前回と同じ</span>'}
+  if(d>0)diff=`<div class="pdiff diff-up">前回より +${d}kg</div>`;
+  else if(d<0)diff=`<div class="pdiff diff-down">前回より ${d}kg</div>`;
+  else diff='<div class="pdiff pdate">前回と同じ</div>'}
  const meta=[];
  if(p.hospital)meta.push(`<b>かかりつけ</b>　${esc(p.hospital)}`);
  if(p.birth)meta.push(`<b>誕生日</b>　${fmtD(p.birth)}`);
  if(p.color)meta.push(`<b>毛色</b>　${esc(p.color)}`);
  if(p.note)meta.push(esc(p.note));
- $('profile').innerHTML=`<div class="card profile">
+ $('profile').innerHTML=`<div class="card profile"><div class="profiletop">
   ${p.photo?`<img class="pphoto" src="${p.photo}" alt="${esc(p.name)}">`:`<div class="pphoto ph" aria-hidden="true">ラテ</div>`}
   <div class="pinfo">
    <div class="pname">${esc(p.name)}</div>
-   <div class="psub">${esc(p.breed)}${p.sex?'・'+esc(p.sex):''}${p.birth?'・'+ageStr(p.birth):''}</div>
-   ${latest?`<div class="pweight">${latest.weightKg}<small> kg</small>${diff}</div><div class="pdate">${fmtD(latest.date)} 測定</div>`:'<div class="pdate">体重の記録はまだありません</div>'}
-   ${meta.length?`<div class="pmeta">${meta.join('<br>')}</div>`:''}
-  </div>
+   <div class="psub">${esc(p.breed)}${p.sex?'<wbr>・'+esc(p.sex):''}${p.birth?'<wbr>・'+ageStr(p.birth):''}</div>
+   ${latest?`<div class="pweight">${latest.weightKg}<small> kg</small></div>${diff}<div class="pdate">${fmtD(latest.date)} 測定</div>`:'<div class="pdate">体重の記録はまだありません</div>'}
+  </div></div>
+  ${meta.length?`<div class="pmeta">${meta.join('<br>')}</div>`:''}
   <button class="editlink" onclick="openProfile()">編集</button>
  </div>`;
 }
@@ -199,16 +214,16 @@ function renderBanners(){
   const c=cand[0],diff=diffDays(c.nextDue);
   h+=`<div class="banner ${bannerCls(diff)}"><h2>次のワクチン</h2>
   <div class="big">${fmtD(c.nextDue)}頃<span class="badge">${badge(diff)}</span></div>
-  <div class="kind">${esc(c.name)}（前回 ${fmtD(c.date)} 接種）</div>`;
+  <div class="kind">${wbr(c.name)}<wbr>（前回 ${fmtD(c.date)} 接種）</div>`;
   if(diff<0)h+='<div class="note">予定の時期を過ぎています。病院でワクチンのことを聞いてみてください。</div>';
-  if(cand.length>1)h+='<div class="others">'+cand.slice(1).map(v=>`${esc(v.name)}：${fmtD(v.nextDue)}頃（${badge(diffDays(v.nextDue))}）`).join('<br>')+'</div>';
+  if(cand.length>1)h+='<div class="others">'+cand.slice(1).map(v=>`${wbr(v.name)}：${fmtD(v.nextDue)}頃（${badge(diffDays(v.nextDue))}）`).join('<br>')+'</div>';
   h+='<button onclick="goTab(\'vaccines\')">ワクチンの記録を見る</button></div>';
  }
  const nv=records('visits').filter(v=>v.nextVisit&&diffDays(v.nextVisit)>=0).sort((a,b)=>a.nextVisit.localeCompare(b.nextVisit))[0];
  if(nv){const diff=diffDays(nv.nextVisit);
   h+=`<div class="banner ${bannerCls(diff)}"><h2>次の通院予定</h2>
   <div class="big">${fmtD(nv.nextVisit)}<span class="badge">${badge(diff)}</span></div>
-  <div class="kind">${esc(nv.reason||'')}${nv.hospital?'（'+esc(nv.hospital)+'）':''}</div></div>`}
+  <div class="kind">${wbr(nv.reason||'')}${nv.hospital?'<wbr>（'+wbr(nv.hospital)+'）':''}</div></div>`}
  $('banners').innerHTML=h;
 }
 function goTab(k){tab=k;confirmDel=null;render();document.querySelector('.tabs').scrollIntoView({behavior:'smooth'})}
@@ -237,15 +252,14 @@ function graphSVG(list){
  pts.forEach((p,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(+p.weightKg)}" r="6" fill="#c96f4a"/><text x="${X(i)}" y="${Y(+p.weightKg)-14}" text-anchor="middle" font-size="16" font-weight="bold" fill="var(--ink)">${p.weightKg}kg</text>`});
  const idx=[...new Set([0,Math.floor((pts.length-1)/2),pts.length-1])];
  idx.forEach(i=>{const[a,b,c]=pts[i].date.split('-');g+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle" font-size="15" fill="var(--sub)">${a}/${+b}/${+c}</text>`});
- return `<div class="card"><svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="体重グラフ">${g}</svg></div>`;
+ return `<div class="card"><div class="rtitle" style="margin-bottom:6px">体重の推移</div><svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="体重グラフ">${g}</svg></div>`;
 }
 function renderMain(){
  const[,label,addLabel]=TABS.find(t=>t[0]===tab);
  const list=records(tab);
  let h=`<div class="tabhead"><h2>${label}の記録</h2><button class="addbtn" onclick="openForm()">${addLabel}</button></div>`;
  if(tab==='weights')h+=graphSVG(list);
- h+='<div class="card">';
- if(!list.length)h+=`<div class="empty">${EMPTY[tab]}</div>`;
+ if(!list.length)h+=`<div class="card"><div class="empty">${EMPTY[tab]}</div></div>`;
  list.forEach((r,i)=>{
   h+=`<div class="rec"><div class="rdate">${fmtD(r.date)}</div>`;
   if(tab==='weights'){
@@ -271,7 +285,7 @@ function renderMain(){
   }
   h+=photoGrid(tab,r)+recLinks(r)+'</div>';
  });
- h+='</div>';$('main').innerHTML=h;
+ $('main').innerHTML=h;
 }
 async function delRec(id){await ref.child(tab).child(id).remove();confirmDel=null}
 /* ---- forms ---- */
@@ -338,7 +352,7 @@ function openForm(id){
    +field('次回通院予定日',inp('nextVisit','date',r.nextVisit))
    +field('メモ',`<textarea name="note" maxlength="500">${esc(r.note||'')}</textarea>`);
  }else if(tab==='vaccines'){
-  const cands=[...new Set([...records('vaccines').map(v=>v.name),'犬5種混合（ノビバックDHPPi）','犬レプトスピラ症4種混合','狂犬病予防注射'])];
+  const cands=[...new Set([...records('vaccines').map(v=>v.name),'狂犬病予防注射','犬5種混合（ノビバックDHPPi）','犬8種混合','犬10種混合','犬レプトスピラ症4種混合'])];
   h=field('接種日',inp('date','date',r.date,'required'))
    +field('ワクチンの種類',inp('name','text',r.name,'required maxlength="80" list="vacCands"')
      +`<datalist id="vacCands">${cands.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>`)
@@ -394,7 +408,7 @@ function openProfile(){
   +field('犬種',inp('breed','text',p.breed,'maxlength="40"'))
   +field('誕生日',inp('birth','date',p.birth))
   +field('性別',`<select name="sex"><option value="">未設定</option>
-    <option ${p.sex==='メス'?'selected':''}>メス</option><option ${p.sex==='オス'?'selected':''}>オス</option></select>`)
+    <option value="メス" ${p.sex==='メス'||p.sex==='女の子'?'selected':''}>女の子</option><option value="オス" ${p.sex==='オス'||p.sex==='男の子'?'selected':''}>男の子</option></select>`)
   +field('毛色',inp('color','text',p.color,'maxlength="30"'))
   +field('かかりつけ病院',inp('hospital','text',p.hospital,'maxlength="60"'))
   +field('メモ',`<textarea name="note" maxlength="300">${esc(p.note||'')}</textarea>`);
