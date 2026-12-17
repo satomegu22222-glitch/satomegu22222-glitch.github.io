@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>ラテの健康記録帳（家族共有）</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Maru Gothic ProN","M PLUS Rounded 1c",sans-serif;background:#fff7f0;color:#3a2e2a;font-size:17px}
+.wrap{max-width:640px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:26px;margin:6px 0}.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.profile{font-size:18px;line-height:1.7}
+#nextVac{border-radius:16px;padding:18px;margin:12px 0;font-size:20px;font-weight:bold;line-height:1.6}
+#nextVac.over{background:#ffe1e1;border:3px solid #e53935;color:#b71c1c}
+#nextVac.soon{background:#fff3cd;border:3px solid #f9a825;color:#6d4c00}
+#nextVac.ok{background:#e2f5e3;border:3px solid #43a047;color:#1b5e20}
+.tabs{display:flex;gap:6px;position:sticky;top:0;background:#fff7f0;padding:8px 0;z-index:5}
+.tabs button{flex:1;padding:12px 2px;font-size:17px;border-radius:12px;border:2px solid #f2b8c6;background:#fff;font-weight:bold}
+.tabs button.on{background:#f06292;color:#fff;border-color:#f06292}
+.rec{border-bottom:1px solid #f0e2da;padding:12px 2px}.rec:last-child{border-bottom:none}
+.date{font-weight:bold;font-size:18px}.sub{color:#6b5a52;line-height:1.6;white-space:pre-wrap}
+.thumbs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.thumbs figure{margin:0;width:96px}.thumbs img{width:96px;height:96px;object-fit:cover;border-radius:10px}
+.thumbs figcaption{font-size:12px;color:#6b5a52;text-align:center}
+.btns{margin-top:8px}.btns button,.addbtn{font-size:16px;padding:9px 16px;border-radius:10px;border:2px solid #f2b8c6;background:#fff;margin-right:8px}
+.addbtn{width:100%;background:#f06292;color:#fff;border-color:#f06292;font-weight:bold;padding:14px;margin:10px 0}
+dialog{border:none;border-radius:16px;width:min(94vw,560px);padding:18px;font-size:17px}
+dialog label{display:block;margin:12px 0 4px;font-weight:bold}
+dialog input,dialog textarea{width:100%;font-size:17px;padding:10px;border:2px solid #e8d5cc;border-radius:10px}
+#viewer{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;z-index:50;touch-action:none;overflow:hidden}
+#viewer img{position:absolute;left:50%;top:50%;max-width:100%;max-height:88%;transform-origin:center}
+#vbar{position:absolute;bottom:0;left:0;right:0;color:#fff;text-align:center;padding:12px;font-size:16px}
+#vbar button{font-size:18px;padding:10px 20px;margin:0 6px;border-radius:10px;border:none}
+#lock{text-align:center;padding:60px 20px;font-size:19px;line-height:1.8}
+canvas{width:100%;height:200px}
+</style></head><body>
+<div class="wrap" id="app" style="display:none">
+<h1>ラテの健康記録帳</h1>
+<div class="card profile">ラテ（ペキニーズ・メス）<br>2025年5月19日生まれ<br>かかりつけ：ペットプラス動物病院福岡</div>
+<div id="nextVac">次のワクチンを読み込み中…</div>
+<div class="tabs" id="tabs"></div>
+<div id="main"></div>
+<p class="sub">家族で共有する記録です。追加・編集すると、みんなの画面にも反映されます。</p>
+</div>
+<div id="lock">このページは家族専用です。<br>家族から受け取ったリンク（部屋コード付き）で開いてください。</div>
+<div id="viewer"><img id="vimg"><div id="vbar"><div id="vcap"></div><button id="vprev">← 前</button><button id="vclose">閉じる</button><button id="vnext">次 →</button><div style="font-size:13px;margin-top:6px">指2本で広げると拡大できます。ダブルタップでも拡大・縮小できます</div></div></div>
+<dialog id="dlg"><h2 id="dlgTitle" style="margin:0"></h2><form method="dialog" id="form"></form></dialog>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+const firebaseConfig = {"apiKey": "AIzaSyBEVdeXJ_7D9hZupV_SwR-LKywLDA_x6_c", "authDomain": "otetsudai-d5575.firebaseapp.com", "databaseURL": "https://otetsudai-d5575-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "otetsudai-d5575", "storageBucket": "otetsudai-d5575.firebasestorage.app", "messagingSenderId": "421605868687", "appId": "1:421605868687:web:46e4eebed4ba15968a1cfa"};
+const room=(location.hash.match(/r=([A-Za-z0-9_-]+)/)||[])[1];
+const TYPES={
+ weights:{label:'体重',fields:[['date','日付','date',1],['weightKg','体重（kg）','number',1],['note','メモ','text']]},
+ visits:{label:'通院',fields:[['date','日付','date',1],['reason','理由・病名','text',1],['hospital','病院','text'],['treatment','治療・薬','textarea'],['costYen','支払い（円）','number'],['note','メモ','textarea']]},
+ vaccines:{label:'ワクチン',fields:[['date','接種日','date',1],['name','ワクチンの種類','text',1],['hospital','病院','text'],['nextDue','次回予定日','date'],['note','メモ','textarea']]},
+ memos:{label:'メモ',fields:[['date','日付','date',1],['title','タイトル','text',1],['body','内容','textarea']]}
+};
+let db,ref,data={},tab='visits',editId=null,pendingPhotos=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmtD=d=>{if(!d)return'';const[a,b,c]=d.split('-');return `${a}年${+b}月${+c}日`};
+function init(){
+ if(!room)return;
+ $('lock').style.display='none';$('app').style.display='block';
+ firebase.initializeApp(firebaseConfig);db=firebase.database();
+ firebase.auth().signInAnonymously().then(()=>{
+  ref=db.ref('rooms/'+room);
+  ref.on('value',s=>{data=s.val()||{};render()});
+ }).catch(e=>{$('main').innerHTML='<div class="card">読み込みに失敗しました。通信を確認して開き直してください。</div>'});
+ const t=$('tabs');
+ Object.entries(TYPES).forEach(([k,v])=>{const b=document.createElement('button');b.textContent=v.label;b.onclick=()=>{tab=k;render()};b.dataset.k=k;t.appendChild(b)});
+}
+function records(type){const o=data[type]||{};return Object.entries(o).map(([id,v])=>({id,...v})).sort((a,b)=>(b.date||'').localeCompare(a.date||''))}
+function nextVac(){
+ const vs=records('vaccines').filter(v=>v.nextDue);
+ const el=$('nextVac');
+ if(!vs.length){el.className='ok';el.textContent='次のワクチン：未定';return}
+ // 種類ごとに最新だけ
+ const latest={};vs.forEach(v=>{if(!latest[v.name]||v.date>latest[v.name].date)latest[v.name]=v});
+ const cand=Object.values(latest).sort((a,b)=>a.nextDue.localeCompare(b.nextDue))[0];
+ const today=new Date();today.setHours(0,0,0,0);
+ const due=new Date(cand.nextDue+'T00:00:00');
+ const diff=Math.round((due-today)/86400000);
+ let cls,msg;
+ if(diff<0){cls='over';msg=`${-diff}日過ぎています`}
+ else if(diff===0){cls='soon';msg='今日です'}
+ else if(diff<=30){cls='soon';msg=`あと${diff}日`}
+ else{cls='ok';msg=`あと${diff}日`}
+ el.className=cls;
+ el.innerHTML=`次のワクチン：${fmtD(cand.nextDue)}頃<br>${msg}<br><span style="font-size:16px;font-weight:normal">${esc(cand.name)}（前回 ${fmtD(cand.date)}）</span>`;
+}
+function summary(type,r){
+ if(type==='weights')return `<b style="font-size:22px">${r.weightKg} kg</b>`+(r.note?`<div class="sub">${esc(r.note)}</div>`:'');
+ if(type==='visits')return `<div style="font-size:19px;font-weight:bold">${esc(r.reason)}</div>`+
+  (r.hospital?`<div class="sub">${esc(r.hospital)}</div>`:'')+
+  (r.treatment?`<div class="sub">${esc(r.treatment)}</div>`:'')+
+  (r.costYen!=null&&r.costYen!==''?`<div class="sub">支払い ${Number(r.costYen).toLocaleString()}円</div>`:'')+
+  (r.note?`<div class="sub">${esc(r.note)}</div>`:'');
+ if(type==='vaccines')return `<div style="font-size:19px;font-weight:bold">${esc(r.name)}</div>`+
+  (r.hospital?`<div class="sub">${esc(r.hospital)}</div>`:'')+
+  (r.nextDue?`<div class="sub">次回 ${fmtD(r.nextDue)}頃</div>`:'')+
+  (r.note?`<div class="sub">${esc(r.note)}</div>`:'');
+ return `<div style="font-size:19px;font-weight:bold">${esc(r.title)}</div>`+(r.body?`<div class="sub">${esc(r.body)}</div>`:'');
+}
+function render(){
+ nextVac();
+ document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===tab));
+ const list=records(tab);
+ let h=`<button class="addbtn" onclick="openForm()">＋ ${TYPES[tab].label}を追加</button>`;
+ if(tab==='weights'&&list.length)h+='<div class="card"><canvas id="graph" width="600" height="200"></canvas></div>';
+ h+='<div class="card">';
+ if(!list.length)h+='<div class="sub">まだ記録がありません。</div>';
+ list.forEach(r=>{
+  h+=`<div class="rec"><div class="date">${fmtD(r.date)}</div>${summary(tab,r)}`;
+  const ph=r.photos?Object.values(r.photos):[];
+  if(ph.length){h+='<div class="thumbs">';ph.forEach((p,i)=>{h+=`<figure><img src="${p.data}" onclick="openViewer('${tab}','${r.id}',${i})"><figcaption>${esc(p.caption||'')}</figcaption></figure>`});h+='</div>'}
+  h+=`<div class="btns"><button onclick="openForm('${r.id}')">編集</button><button onclick="delRec('${r.id}')">削除</button></div></div>`;
+ });
+ h+='</div>';$('main').innerHTML=h;
+ if(tab==='weights')drawGraph(list);
+}
+function drawGraph(list){
+ const c=$('graph');if(!c)return;const x=c.getContext('2d');
+ const pts=[...list].sort((a,b)=>a.date.localeCompare(b.date));
+ const ws=pts.map(p=>+p.weightKg),min=Math.min(...ws)-0.5,max=Math.max(...ws)+0.5;
+ x.clearRect(0,0,600,200);x.strokeStyle='#e84393';x.lineWidth=5;x.lineJoin='round';x.beginPath();
+ pts.forEach((p,i)=>{const px=40+i*(520/Math.max(1,pts.length-1)),py=170-((+p.weightKg-min)/(max-min))*140;i?x.lineTo(px,py):x.moveTo(px,py)});
+ x.stroke();x.fillStyle='#e84393';
+ pts.forEach((p,i)=>{const px=40+i*(520/Math.max(1,pts.length-1)),py=170-((+p.weightKg-min)/(max-min))*140;x.beginPath();x.arc(px,py,7,0,7);x.fill();x.font='bold 20px sans-serif';x.fillText(p.weightKg+'kg',px-24,py-14)});
+}
+function openForm(id){
+ editId=id||null;pendingPhotos=[];
+ const r=id?records(tab).find(x=>x.id===id):{date:new Date().toISOString().slice(0,10)};
+ $('dlgTitle').textContent=TYPES[tab].label+(id?'を編集':'を追加');
+ let h='';
+ TYPES[tab].fields.forEach(([k,label,type,req])=>{
+  h+=`<label>${label}</label>`;
+  if(type==='textarea')h+=`<textarea name="${k}" rows="3">${esc(r[k]||'')}</textarea>`;
+  else h+=`<input name="${k}" type="${type}" ${type==='number'?'step="any"':''} value="${esc(r[k]??'')}" ${req?'required':''}>`;
+ });
+ const ph=r.photos?Object.entries(r.photos):[];
+ h+='<label>写真（複数選べます）</label><input type="file" id="photoInput" accept="image/*" multiple>';
+ h+='<div id="photoList" class="sub"></div>';
+ if(ph.length){h+='<div class="sub">今の写真（消すものにチェック）</div><div class="thumbs">';
+  ph.forEach(([pid,p])=>{h+=`<figure><img src="${p.data}"><figcaption><input type="checkbox" class="delPhoto" value="${pid}" style="width:auto"> 消す<br>${esc(p.caption||'')}</figcaption></figure>`});
+  h+='</div>'}
+ h+='<div style="margin-top:18px;display:flex;gap:10px"><button type="submit" class="addbtn" style="margin:0">保存する</button><button type="button" class="btns" onclick="document.getElementById(\'dlg\').close()" style="flex:1;font-size:16px;border-radius:10px;border:2px solid #f2b8c6;background:#fff">やめる</button></div>';
+ $('form').innerHTML=h;
+ $('photoInput').onchange=e=>{pendingPhotos=[...e.target.files];$('photoList').textContent=pendingPhotos.length?pendingPhotos.length+'枚選んでいます':''};
+ $('form').onsubmit=async e=>{e.preventDefault();await save(new FormData(e.target),r)};
+ $('dlg').showModal();
+}
+async function compress(file){
+ const img=await createImageBitmap(file);
+ const scale=Math.min(1,1200/Math.max(img.width,img.height));
+ const c=document.createElement('canvas');c.width=img.width*scale;c.height=img.height*scale;
+ c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+ return c.toDataURL('image/jpeg',0.72);
+}
+async function save(fd,old){
+ const obj={};
+ TYPES[tab].fields.forEach(([k,,type])=>{let v=fd.get(k);if(type==='number')v=v===''?null:+v;obj[k]=v||null});
+ const photos={...(old.photos||{})};
+ document.querySelectorAll('.delPhoto:checked').forEach(cb=>delete photos[cb.value]);
+ for(const f of pendingPhotos){photos['p'+Date.now()+Math.random().toString(36).slice(2,7)]={data:await compress(f),caption:''}}
+ obj.photos=Object.keys(photos).length?photos:null;
+ const path=ref.child(tab);
+ if(editId)await path.child(editId).set(obj);else await path.push(obj);
+ $('dlg').close();
+}
+async function delRec(id){if(confirm('この記録を削除しますか？'))await ref.child(tab).child(id).remove()}
+// viewer with pinch / double-tap / drag
+let vPhotos=[],vIdx=0,scale=1,tx=0,ty=0;const pointers=new Map();let lastDist=0,lastTap=0;
+function applyT(){$('vimg').style.transform=`translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) scale(${scale})`}
+function openViewer(type,id,i){
+ const r=records(type).find(x=>x.id===id);vPhotos=Object.values(r.photos||{});vIdx=i;showPhoto();
+ $('viewer').style.display='block';
+}
+function showPhoto(){scale=1;tx=0;ty=0;$('vimg').src=vPhotos[vIdx].data;$('vcap').textContent=(vPhotos[vIdx].caption||'')+`（${vIdx+1}/${vPhotos.length}）`;applyT()}
+$('vclose').onclick=()=>$('viewer').style.display='none';
+$('vprev').onclick=()=>{vIdx=(vIdx-1+vPhotos.length)%vPhotos.length;showPhoto()};
+$('vnext').onclick=()=>{vIdx=(vIdx+1)%vPhotos.length;showPhoto()};
+const viewer=$('viewer');
+viewer.addEventListener('pointerdown',e=>{if(e.target.tagName==='BUTTON')return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ const now=Date.now();
+ if(pointers.size===1&&now-lastTap<300){scale=scale>1?1:2.5;if(scale===1){tx=0;ty=0}applyT()}
+ lastTap=now;
+ if(pointers.size===2){const p=[...pointers.values()];lastDist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y)}
+});
+viewer.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId))return;const prev=pointers.get(e.pointerId);
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pointers.size===2){const p=[...pointers.values()];const d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+  if(lastDist)scale=Math.min(5,Math.max(1,scale*d/lastDist));lastDist=d;applyT()}
+ else if(pointers.size===1&&scale>1){tx+=e.clientX-prev.x;ty+=e.clientY-prev.y;applyT()}
+});
+['pointerup','pointercancel'].forEach(ev=>viewer.addEventListener(ev,e=>{pointers.delete(e.pointerId);lastDist=0}));
+init();
+</script></body></html>
