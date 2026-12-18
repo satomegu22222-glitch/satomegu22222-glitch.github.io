@@ -31,13 +31,13 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic
 .banner.ok{background:var(--grnbg);border-color:var(--sage)}
 .banner .bhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .banner h2{margin:0;font-size:24px;font-weight:900;color:var(--ink)}
-.banner .big{font-size:32px;font-weight:900;line-height:1.35;word-break:keep-all;color:var(--terra);margin-top:14px}
+.banner .big{font-size:28px;font-weight:900;line-height:1.35;white-space:nowrap;color:var(--terra);margin-top:14px}
 .banner.soon .big{color:var(--yel)}.banner.ok .big{color:var(--grn)}
 .badge{flex:none;border-radius:999px;padding:7px 14px;font-weight:900;background:var(--terra);color:#fff;font-size:15px;white-space:nowrap}
 .banner.soon .badge{background:#d9b84a}.banner.ok .badge{background:var(--sage)}
-.banner .kind{font-weight:700;margin-top:8px;line-height:1.65;font-size:17.5px;color:var(--ink);word-break:keep-all;overflow-wrap:anywhere}
-.banner .prev{color:var(--sub);margin-top:4px;font-size:16.5px}
-.banner .note{margin-top:14px;line-height:1.7;font-size:17px;color:var(--ink)}
+.banner .kind{font-weight:700;margin-top:8px;line-height:1.65;font-size:15.5px;color:var(--ink)}
+.banner .prev{color:var(--sub);margin-top:4px;font-size:15.5px}
+.banner .note{margin-top:14px;line-height:1.65;font-size:15.5px;color:var(--ink)}
 .banner .others{margin-top:12px;line-height:1.8;font-size:15.5px;word-break:keep-all;overflow-wrap:anywhere}
 .banner button{margin-top:18px;background:#fff;color:var(--ink);border:none;border-radius:999px;padding:14px 26px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(120,85,50,.14)}
 /* tabs */
@@ -208,7 +208,7 @@ function renderBanners(){
   const c=cand[0],diff=diffDays(c.nextDue);
   h+=`<div class="banner ${bannerCls(diff)}"><div class="bhead"><h2>次のワクチン</h2><span class="badge">${badge(diff)}</span></div>
   <div class="big">${fmtD(c.nextDue)} 頃</div>
-  <div class="kind">${wbr(c.name)}</div>
+  <div class="kind">${esc(c.name)}</div>
   <div class="prev">前回接種：${fmtD(c.date)}</div>`;
   if(diff<0)h+='<div class="note">予定日を過ぎています。次に病院へ行くときに、ワクチンのことも聞いてみてください。</div>';
   if(cand.length>1)h+='<div class="others">'+cand.slice(1).map(v=>`${wbr(v.name)}：${fmtD(v.nextDue)}頃（${badge(diffDays(v.nextDue))}）`).join('<br>')+'</div>';
