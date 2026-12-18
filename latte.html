@@ -3,12 +3,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ラテの健康記録帳</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#faf3ec;--card:#fffdf9;--ink:#3a2a1e;--sub:#8a7462;--brown:#96682f;--terra:#c96f4a;--sage:#7d9b76;--line:#eadfce;--redbg:#fdeadd;--red:#b3402a;--yelbg:#fdf3d7;--yel:#8a6d1a;--grnbg:#e7f0e2;--grn:#4c6b45;--input:#fff;--beige:#f3e7d7}
 @media(prefers-color-scheme:dark){:root{--bg:#211a15;--card:#2d241d;--ink:#f2e7da;--sub:#c3ab97;--brown:#c99a67;--terra:#e08a63;--sage:#9dbb95;--line:#4a3a2e;--redbg:#4a2a20;--red:#f0a58e;--yelbg:#453a1c;--yel:#ecd28a;--grnbg:#2c3d28;--grn:#b5d3ab;--input:#241c16}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-size:17px}
+:root{--font-display:"Zen Maru Gothic","Hiragino Maru Gothic ProN",system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans",Ubuntu,Cantarell,"Helvetica Neue",sans-serif,"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji";font-size:17px}
+button,input,select,textarea{font-family:inherit}
 .wrap{max-width:42rem;margin:0 auto;padding:18px 16px 80px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:20px;margin:16px 0;box-shadow:0 3px 14px rgba(120,85,50,.07)}
 /* profile */
@@ -37,24 +40,24 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic
 .banner.soon .badge{background:#d9b84a}.banner.ok .badge{background:var(--sage)}
 .banner .kind{font-weight:700;margin-top:8px;line-height:1.65;font-size:15.5px;color:var(--ink)}
 .banner .prev{color:var(--sub);margin-top:4px;font-size:15.5px}
-.banner .note{margin-top:14px;line-height:1.65;font-size:15.5px;color:var(--ink)}
+.banner .note{margin-top:14px;line-height:1.65;font-size:15.5px;font-weight:700;color:var(--ink)}
 .banner .others{margin-top:12px;line-height:1.8;font-size:15.5px;word-break:keep-all;overflow-wrap:anywhere}
 .banner button{margin-top:18px;background:#fff;color:var(--ink);border:none;border-radius:999px;padding:14px 26px;font:inherit;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 3px 10px rgba(120,85,50,.14)}
 /* tabs */
 .tabs{display:flex;gap:10px;margin:20px 0 4px}
-.tabs button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;padding:16px 2px;font:inherit;font-size:18px;font-weight:900;cursor:pointer}
+.tabs button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--sub);border-radius:999px;padding:16px 2px;font:inherit;font-size:18px;font-weight:700;cursor:pointer}
 .tabs button.on{background:var(--brown);border-color:var(--brown);color:#fff}
 .tabhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 2px 0}
-.tabhead h2{margin:0;font-size:28px;font-weight:900}
-.addbtn{background:var(--brown);color:#fff;border:none;border-radius:999px;padding:15px 24px;font:inherit;font-size:18px;font-weight:900;cursor:pointer;white-space:nowrap}
+.tabhead h2{margin:0;font-size:28px;font-weight:700}
+.addbtn{background:var(--brown);color:#fff;border:none;border-radius:999px;padding:15px 24px;font:inherit;font-size:18px;font-weight:700;cursor:pointer;white-space:nowrap}
 .rec{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px 18px;margin:12px 0;box-shadow:0 3px 12px rgba(120,85,50,.08)}
-.rdate{color:var(--brown);font-weight:900}
-.rtitle{font-size:20px;font-weight:900;margin:2px 0}
+.rdate{color:var(--brown);font-weight:700}
+.rtitle{font-size:20px;font-weight:700;margin:2px 0}
 .rsub{color:var(--sub);line-height:1.7;white-space:pre-wrap}
 .rrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .wbig{font-size:26px;font-weight:900}
 .reclinks{margin-top:8px;display:flex;gap:16px;align-items:center}
-.reclinks button{background:none;border:none;font:inherit;font-weight:700;cursor:pointer;padding:4px 0}
+.reclinks button{background:none;border:none;font:inherit;font-weight:400;cursor:pointer;padding:4px 0}
 .editb{color:var(--brown)}.delb{color:var(--red)}
 .confirm{color:var(--red);font-weight:700}
 .empty{color:var(--sub);line-height:1.8;padding:8px 2px}
@@ -74,7 +77,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic
 .overlay.open{display:flex}
 .sheet{background:var(--card);color:var(--ink);width:100%;max-width:42rem;max-height:92dvh;overflow:auto;border-radius:26px 26px 0 0;padding:22px 20px 30px}
 @media(min-width:700px){.overlay{align-items:center}.sheet{border-radius:26px;margin:20px}}
-.sheet h2{margin:0 0 6px;font-size:22px}
+.sheet h2{margin:0 0 6px;font-size:22px;font-weight:700}
 .sheet label{display:block;font-weight:700;margin:16px 0 6px}
 .sheet input[type=text],.sheet input[type=date],.sheet input[type=number],.sheet textarea,.sheet select{width:100%;font:inherit;padding:11px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--input);color:var(--ink)}
 .sheet textarea{min-height:84px}
@@ -82,7 +85,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic
 .inline>div{flex:1}
 .smallbtn{background:var(--card);border:1.5px solid var(--brown);color:var(--brown);border-radius:999px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
 .formbtns{display:flex;gap:12px;margin-top:24px}
-.formbtns .save{flex:1;background:var(--terra);color:#fff;border:none;border-radius:999px;padding:14px;font:inherit;font-weight:900;cursor:pointer}
+.formbtns .save{flex:1;background:var(--terra);color:#fff;border:none;border-radius:999px;padding:14px;font:inherit;font-weight:700;cursor:pointer}
 .formbtns .cancel{flex:1;background:none;border:1.5px solid var(--line);color:var(--ink);border-radius:999px;padding:14px;font:inherit;font-weight:700;cursor:pointer}
 .err{color:var(--red);font-weight:700;line-height:1.6;margin-top:14px;display:none}
 .ph-edit{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
@@ -104,6 +107,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:"Zen Maru Gothic
 .skel{min-height:196px}
 .skelb{min-height:150px}
 #lock{text-align:center;padding:70px 24px;font-size:19px;line-height:1.9}
+.pname,.pweight,.pphoto.ph,.banner h2,.banner .big,.tabs button,.tabhead h2,.addbtn,.rtitle,.wbig,.sheet h2,.formbtns .save{font-family:var(--font-display)}
+.reclinks .confirmbtn{font-weight:700}
 </style></head><body>
 <div class="wrap" id="app" style="display:none">
 <div id="profile"><div class="card skel"><div class="loading">読み込み中です…</div></div></div>
@@ -229,7 +234,7 @@ function photoGrid(type,r){
 }
 function recLinks(r){
  if(confirmDel===r.id)return `<div class="reclinks"><span class="confirm">この記録を消しますか？</span>
-  <button class="delb" onclick="delRec('${r.id}')">削除する</button>
+  <button class="delb confirmbtn" onclick="delRec('${r.id}')">削除する</button>
   <button class="editb" onclick="confirmDel=null;render()">やめる</button></div>`;
  return `<div class="reclinks"><button class="editb" onclick="openForm('${r.id}')">編集</button>
   <button class="delb" onclick="confirmDel='${r.id}';render()">削除</button></div>`;
@@ -244,7 +249,7 @@ function graphSVG(list){
  for(let i=0;i<4;i++){const w=min+(max-min)*i/3,y=Y(w);
   g+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${L-8}" y="${y+5}" text-anchor="end" font-size="15" fill="var(--sub)">${w.toFixed(1)}</text>`}
  g+=`<polyline fill="none" stroke="#c96f4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p,i)=>X(i)+','+Y(+p.weightKg)).join(' ')}"/>`;
- pts.forEach((p,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(+p.weightKg)}" r="6" fill="#c96f4a"/><text x="${X(i)}" y="${Y(+p.weightKg)-14}" text-anchor="middle" font-size="16" font-weight="bold" fill="var(--ink)">${p.weightKg}kg</text>`});
+ pts.forEach((p,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(+p.weightKg)}" r="6" fill="#c96f4a"/><text x="${X(i)}" y="${Y(+p.weightKg)-14}" text-anchor="middle" font-size="16" fill="var(--ink)">${p.weightKg}kg</text>`});
  const idx=[...new Set([0,Math.floor((pts.length-1)/2),pts.length-1])];
  idx.forEach(i=>{const[a,b,c]=pts[i].date.split('-');const anchor=i===0?'start':(i===pts.length-1?'end':'middle');const x=i===0?L:(i===pts.length-1?W-R:X(i));g+=`<text x="${x}" y="${H-12}" text-anchor="${anchor}" font-size="15" fill="var(--sub)">${a}/${+b}/${+c}</text>`});
  return `<div class="card"><svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="体重グラフ">${g}</svg></div>`;
