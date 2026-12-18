@@ -251,7 +251,7 @@ function graphSVG(list){
  g+=`<polyline fill="none" stroke="#c96f4a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" points="${pts.map((p,i)=>X(i)+','+Y(+p.weightKg)).join(' ')}"/>`;
  pts.forEach((p,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(+p.weightKg)}" r="6" fill="#c96f4a"/><text x="${X(i)}" y="${Y(+p.weightKg)-14}" text-anchor="middle" font-size="16" font-weight="bold" fill="var(--ink)">${p.weightKg}kg</text>`});
  const idx=[...new Set([0,Math.floor((pts.length-1)/2),pts.length-1])];
- idx.forEach(i=>{const[a,b,c]=pts[i].date.split('-');g+=`<text x="${X(i)}" y="${H-12}" text-anchor="middle" font-size="15" fill="var(--sub)">${a}/${+b}/${+c}</text>`});
+ idx.forEach(i=>{const[a,b,c]=pts[i].date.split('-');const anchor=i===0?'start':(i===pts.length-1?'end':'middle');const x=i===0?L:(i===pts.length-1?W-R:X(i));g+=`<text x="${x}" y="${H-12}" text-anchor="${anchor}" font-size="15" fill="var(--sub)">${a}/${+b}/${+c}</text>`});
  return `<div class="card"><div class="rtitle" style="margin-bottom:6px">体重の推移</div><svg class="graph" viewBox="0 0 ${W} ${H}" role="img" aria-label="体重グラフ">${g}</svg></div>`;
 }
 function renderMain(){
