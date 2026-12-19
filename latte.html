@@ -132,9 +132,6 @@ button,input,select,textarea{font-family:inherit}
 <div id="vhint">指2本で広げると拡大できます。ダブルタップでも拡大・縮小できます</div>
 </div></div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 const firebaseConfig = {"apiKey": "AIzaSyBEVdeXJ_7D9hZupV_SwR-LKywLDA_x6_c", "authDomain": "otetsudai-d5575.firebaseapp.com", "databaseURL": "https://otetsudai-d5575-default-rtdb.asia-southeast1.firebasedatabase.app", "projectId": "otetsudai-d5575", "storageBucket": "otetsudai-d5575.firebasestorage.app", "messagingSenderId": "421605868687", "appId": "1:421605868687:web:46e4eebed4ba15968a1cfa"};
 const room=(location.hash.match(/r=([A-Za-z0-9_-]+)/)||[])[1];
@@ -159,25 +156,76 @@ const profile=()=>({...DEFAULT_PROFILE,...(data.profile||{})});
 function records(type){const o=data[type]||{};return Object.entries(o).map(([id,v])=>({id,...v})).sort((a,b)=>(b.date||'').localeCompare(a.date||'')||String(b.id).localeCompare(String(a.id)))}
 function photosOf(r){return r.photos?Object.entries(r.photos).map(([pid,p])=>({pid,...p})):[]}
 function ageStr(birth){if(!birth)return'';const b=parseD(birth),t=parseD(todayJST());let y=t.getUTCFullYear()-b.getUTCFullYear(),m=t.getUTCMonth()-b.getUTCMonth();if(t.getUTCDate()<b.getUTCDate())m--;if(m<0){y--;m+=12}return y>0?`${y}歳${m}か月`:`${m}か月`}
+let authToken=null,attaching=false,watchdog=null;
+async function fetchTimeout(url,opts,ms){
+ const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);
+ try{return await fetch(url,{...opts,signal:c.signal})}finally{clearTimeout(t)}
+}
+async function getToken(force){
+ if(authToken&&!force)return authToken;
+ const r=await fetchTimeout('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+firebaseConfig.apiKey,
+  {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({returnSecureToken:true})},10000);
+ if(!r.ok)throw new Error('auth '+r.status);
+ authToken=(await r.json()).idToken;return authToken;
+}
+async function rest(method,path,body){
+ for(let i=0;i<2;i++){
+  const token=await getToken(i>0);
+  const r=await fetchTimeout(firebaseConfig.databaseURL+'/rooms/'+room+path+'.json?auth='+encodeURIComponent(token),
+   {method,headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)},
+   method==='GET'?25000:30000);
+  if(r.status===401&&i===0)continue;
+  if(!r.ok)throw new Error('db '+r.status);
+  return r.json().catch(()=>null);
+ }
+}
+function makeRef(path){return{
+ child:c=>makeRef(path+'/'+c),
+ set:async v=>{await rest('PUT',path,v);await loadData()},
+ push:async v=>{await rest('POST',path,v);await loadData()},
+ remove:async()=>{await rest('DELETE',path);await loadData()}
+}}
+async function fetchData(){
+ data=await rest('GET','')||{};loaded=true;retryN=0;
+ if(watchdog)clearTimeout(watchdog);
+ render();
+}
+async function loadData(){
+ try{await fetchData()}
+ catch(e){if(loaded)render();else showLoadError()}
+}
+function showLoadError(){
+ $('profile').innerHTML='<div class="card"><div class="loading">読み込みに失敗しました。<br>通信を確認して、もう一度試してください。</div>'
+  +'<div style="text-align:center;padding-bottom:26px"><button class="addbtn" onclick="retryLoad()">もう一度読み込む</button></div></div>';
+ $('banners').innerHTML='';$('main').innerHTML='';
+}
+function retryLoad(){
+ $('profile').innerHTML='<div class="card skel"><div class="loading">読み込み中です…</div></div>';
+ $('banners').innerHTML='<div class="card skelb"></div>';
+ $('main').innerHTML='<div class="card"><div class="loading">読み込み中です…</div></div>';
+ attach();
+}
+async function attach(){
+ if(attaching)return;attaching=true;
+ try{
+  for(let i=0;i<3;i++){
+   try{await fetchData();return}
+   catch(e){retryN++;if(i<2)await new Promise(r=>setTimeout(r,1500*(i+1)))}
+  }
+  if(!loaded)showLoadError();
+ }finally{attaching=false}
+}
 function init(){
  if(!room)return;
  $('lock').style.display='none';$('app').style.display='block';
- firebase.initializeApp(firebaseConfig);db=firebase.database();
- ref=db.ref('rooms/'+room);
- attach();
+ ref=makeRef('');
  const t=$('tabs');
  TABS.forEach(([k,label])=>{const b=document.createElement('button');b.textContent=label;b.dataset.k=k;b.onclick=()=>{tab=k;confirmDel=null;render()};t.appendChild(b)});
-}
-function attach(){
- firebase.auth().signInAnonymously().then(()=>{
-  ref.on('value',s=>{data=s.val()||{};loaded=true;retryN=0;render()},err=>{scheduleRetry()});
- }).catch(()=>scheduleRetry());
-}
-function scheduleRetry(){
- if(ref)ref.off();
- if(!loaded&&retryN>=6){$('main').innerHTML='<div class="card">読み込みに失敗しました。通信を確認して開き直してください。</div>';return}
- retryN++;
- setTimeout(attach,Math.min(15000,1500*retryN));
+ watchdog=setTimeout(()=>{if(!loaded)showLoadError()},18000);
+ attach();
+ setInterval(()=>{
+  if(loaded&&!document.hidden&&!$('overlay').classList.contains('open')&&$('viewer').style.display!=='block')loadData();
+ },15000);
 }
 function render(){renderProfile();renderBanners();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===tab));renderMain()}
 function renderProfile(){
